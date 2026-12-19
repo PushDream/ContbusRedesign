@@ -174,9 +174,15 @@ export function hashString(input) {
   return Math.abs(hash) || 1;
 }
 
-export function estimateArrival(departure) {
-  const hour = (Number(departure.slice(0, 2)) + 2) % 24;
-  return `${String(hour).padStart(2, "0")}:${departure.slice(3)}`;
+// Arrival for sample departures (no live trip data). It must follow the
+// route's own duration: a flat +2h made 11:30 arrive at 13:30 next to a
+// "2h 35m" duration. Wraps past midnight.
+export function estimateArrival(departure, durationMinutes = 120) {
+  const [hours, minutes] = String(departure).split(":").map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return departure;
+  const total = (hours * 60 + minutes + Number(durationMinutes || 0)) % (24 * 60);
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
 
 // Deterministic per route/time so the same departure shows the same platform
@@ -289,7 +295,6 @@ export const copy = {
     code: "PL",
     label: "Polski",
     nav: ["Kup bilet", "Trasy", "Śledź kurs", "Przystanki", "Dla pasażera", "Kontakt"],
-    heroKicker: "Lublin - Warszawa - Lotniska",
     heroTitle: "Contbus",
     heroLead:
       "Nowoczesna strona dla przewoźnika, który od ponad 15 lat obsługuje pasażerów na trasie Lublin - Warszawa oraz połączenia na Lotnisko Chopina i Lotnisko Modlin.",
@@ -324,7 +329,7 @@ export const copy = {
     passenger: "Dla pasażera",
     passengerLead: "Szybkie akcje, które powinny być widoczne bez szukania w menu.",
     hotline: "Infolinia",
-    hours: "Poniedziałek - Niedziela, 09:00 - 17:00",
+    hours: "Poniedziałek–niedziela, 09:00–17:00",
     email: "administrator@contbus.pl",
     comfort: "Komfort podróży",
     comfortLead:
@@ -452,6 +457,7 @@ export const copy = {
     factsLabel: "Informacje o Contbus",
     trustLabel: "Wskaźniki zaufania",
     passengerUnit: "pasażer",
+    passengerForms: { one: "pasażer", few: "pasażerów", many: "pasażerów", other: "pasażera" },
     quickNavLabel: "Skróty",
     quickNavMyTickets: "Moje bilety",
     customerAccountNav: "Konto",
@@ -477,7 +483,23 @@ export const copy = {
     hideEarlierTrips: "Ukryj wcześniejsze kursy",
     showEarlierTrips: "Pokaż wcześniejsze kursy",
     tripDeparted: "Kurs już odjechał",
-    seatsUnit: "miejsc",
+    // Plural categories from Intl.PluralRules; the count is seats still free.
+    seatsLeftForms: { one: "wolne miejsce", few: "wolne miejsca", many: "wolnych miejsc", other: "wolnego miejsca" },
+    decreasePassengers: "Mniej pasażerów",
+    increasePassengers: "Więcej pasażerów",
+    ticketPreviewLabel: "Podgląd biletu",
+    qrAfterPurchase: "Kod QR otrzymasz po zakupie",
+    // Route notes shown under the seat count, keyed by fare id. The fares
+    // list keeps its Polish `note` as data; these are the display labels.
+    fareNotes: {
+      direct: "bezpośrednio",
+      "lublin-warszawa": "bezpośrednio",
+      "lublin-chopin": "terminal autokarowy",
+      "lublin-modlin": "pod terminalem",
+      "chopin-modlin": "transfer lotniskowy",
+      "warszawa-modlin": "transfer do Modlina",
+      "warszawa-chopin": "dojazd na Chopina",
+    },
     departingSoon: "Odjazd wkrótce",
     paymentCard: "Karta",
     paymentTransfer: "Przelew",
@@ -519,7 +541,6 @@ export const copy = {
     },
     checkingSession: "Sprawdzanie sesji",
     loadingCustomerAccount: "Ładowanie konta klienta.",
-    accountEyebrow: "Contbus konto",
     createAccountTitle: "Utwórz konto klienta",
     signInTitle: "Zaloguj się",
     accountIntro: "Po zalogowaniu bilety kupione na tym koncie będą widoczne w jednym miejscu.",
@@ -559,7 +580,6 @@ export const copy = {
     code: "EN",
     label: "English",
     nav: ["Buy ticket", "Routes", "Track trip", "Stops", "Passenger", "Contact"],
-    heroKicker: "Lublin - Warsaw - Airports",
     heroTitle: "Contbus",
     heroLead:
       "A modern website concept for a carrier serving Lublin - Warsaw and Chopin/Modlin airport routes for more than 15 years.",
@@ -594,7 +614,7 @@ export const copy = {
     passenger: "Passenger help",
     passengerLead: "Fast actions passengers should reach without searching menus.",
     hotline: "Hotline",
-    hours: "Monday - Sunday, 09:00 - 17:00",
+    hours: "Monday–Sunday, 09:00–17:00",
     email: "administrator@contbus.pl",
     comfort: "Travel comfort",
     comfortLead:
@@ -721,6 +741,7 @@ export const copy = {
     factsLabel: "Contbus facts",
     trustLabel: "Trust indicators",
     passengerUnit: "passenger",
+    passengerForms: { one: "passenger", other: "passengers" },
     quickNavLabel: "Shortcuts",
     quickNavMyTickets: "My tickets",
     customerAccountNav: "Account",
@@ -746,7 +767,20 @@ export const copy = {
     hideEarlierTrips: "Hide earlier trips",
     showEarlierTrips: "Show earlier trips",
     tripDeparted: "Trip already departed",
-    seatsUnit: "seats",
+    seatsLeftForms: { one: "seat left", other: "seats left" },
+    decreasePassengers: "Fewer passengers",
+    increasePassengers: "More passengers",
+    ticketPreviewLabel: "Ticket preview",
+    qrAfterPurchase: "You'll get the QR code after purchase",
+    fareNotes: {
+      direct: "direct",
+      "lublin-warszawa": "direct",
+      "lublin-chopin": "coach terminal",
+      "lublin-modlin": "at the terminal",
+      "chopin-modlin": "airport transfer",
+      "warszawa-modlin": "transfer to Modlin",
+      "warszawa-chopin": "to Chopin Airport",
+    },
     departingSoon: "Departing soon",
     paymentCard: "Card",
     paymentTransfer: "Transfer",
@@ -788,7 +822,6 @@ export const copy = {
     },
     checkingSession: "Checking session",
     loadingCustomerAccount: "Loading customer account.",
-    accountEyebrow: "Contbus account",
     createAccountTitle: "Create a customer account",
     signInTitle: "Sign in",
     accountIntro: "Once signed in, tickets bought on this account will show up in one place.",
@@ -828,7 +861,6 @@ export const copy = {
     code: "UA",
     label: "Українська",
     nav: ["Купити квиток", "Маршрути", "Стеження", "Зупинки", "Пасажирам", "Контакт"],
-    heroKicker: "Люблін - Варшава - Аеропорти",
     heroTitle: "Contbus",
     heroLead:
       "Сучасна концепція сайту для перевізника, який понад 15 років обслуговує маршрут Люблін - Варшава та рейси до аеропортів Шопена і Модлін.",
@@ -863,7 +895,7 @@ export const copy = {
     passenger: "Для пасажира",
     passengerLead: "Швидкі дії, які мають бути доступні без пошуку в меню.",
     hotline: "Інфолінія",
-    hours: "Понеділок - Неділя, 09:00 - 17:00",
+    hours: "Понеділок–неділя, 09:00–17:00",
     email: "administrator@contbus.pl",
     comfort: "Комфорт подорожі",
     comfortLead:
@@ -990,6 +1022,7 @@ export const copy = {
     factsLabel: "Інформація про Contbus",
     trustLabel: "Показники довіри",
     passengerUnit: "пасажир",
+    passengerForms: { one: "пасажир", few: "пасажири", many: "пасажирів", other: "пасажира" },
     quickNavLabel: "Ярлики",
     quickNavMyTickets: "Мої квитки",
     customerAccountNav: "Акаунт",
@@ -1015,7 +1048,20 @@ export const copy = {
     hideEarlierTrips: "Приховати попередні рейси",
     showEarlierTrips: "Показати попередні рейси",
     tripDeparted: "Рейс вже відправився",
-    seatsUnit: "місць",
+    seatsLeftForms: { one: "вільне місце", few: "вільні місця", many: "вільних місць", other: "вільного місця" },
+    decreasePassengers: "Менше пасажирів",
+    increasePassengers: "Більше пасажирів",
+    ticketPreviewLabel: "Попередній перегляд квитка",
+    qrAfterPurchase: "QR-код ви отримаєте після покупки",
+    fareNotes: {
+      direct: "без пересадок",
+      "lublin-warszawa": "без пересадок",
+      "lublin-chopin": "автобусний термінал",
+      "lublin-modlin": "біля терміналу",
+      "chopin-modlin": "трансфер між аеропортами",
+      "warszawa-modlin": "трансфер до Модліна",
+      "warszawa-chopin": "до аеропорту Шопена",
+    },
     departingSoon: "Відправлення скоро",
     paymentCard: "Картка",
     paymentTransfer: "Переказ",
@@ -1057,7 +1103,6 @@ export const copy = {
     },
     checkingSession: "Перевірка сесії",
     loadingCustomerAccount: "Завантаження облікового запису клієнта.",
-    accountEyebrow: "Акаунт Contbus",
     createAccountTitle: "Створити акаунт клієнта",
     signInTitle: "Увійти",
     accountIntro: "Після входу квитки, куплені на цьому акаунті, будуть відображатися в одному місці.",

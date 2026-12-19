@@ -85,7 +85,7 @@ function fallbackDepartures({ from, to }) {
     from,
     to,
     departureTime: time,
-    arrivalTime: estimateArrival(time),
+    arrivalTime: estimateArrival(time, fare.durationMinutes),
     duration: fare.duration,
     durationMinutes: fare.durationMinutes,
     price: fare.price,

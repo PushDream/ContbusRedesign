@@ -32,7 +32,6 @@ export default function AdminAuthGate({
       <div className="admin-auth-page">
         <form className="admin-auth-card" onSubmit={handleSignIn}>
           <Lock size={24} />
-          <p className="eyebrow">{text.operationsEyebrow}</p>
           <h1>{title}</h1>
           <p>{text.loginIntro}</p>
           <label>
@@ -68,7 +67,6 @@ export default function AdminAuthGate({
       <div className="admin-auth-page">
         <div className="admin-auth-card">
           <AlertTriangle size={24} />
-          <p className="eyebrow">{text.noAccessEyebrow}</p>
           <h1>{text.noAccessTitle}</h1>
           <p>{text.noAccessBody}</p>
           {authError && <div className="admin-auth-error" aria-live="polite">{authError}</div>}

@@ -20,7 +20,6 @@ export default function HomePage() {
         <div className="hero-grain" aria-hidden="true" />
         <div className="hero-inner">
           <div className="hero-copy">
-            <p className="eyebrow">{t.heroKicker}</p>
             <h1>{t.heroTitle}</h1>
             <p>{t.heroLead}</p>
             <div className="hero-actions">

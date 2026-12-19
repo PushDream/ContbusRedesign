@@ -195,7 +195,6 @@ export default function AccountPage() {
       <div className="account-page account-auth-layout">
         <section className="account-auth-card">
           <UserRound size={24} />
-          <p className="eyebrow">{t.accountEyebrow}</p>
           <h1>{mode === "signup" ? t.createAccountTitle : t.signInTitle}</h1>
           <p>{t.accountIntro}</p>
 

@@ -8,10 +8,11 @@ import {
   ChevronDown,
   Download,
   Mail,
-  Phone,
+  QrCode,
   ShieldCheck,
   Smartphone,
   Ticket,
+  UserRound,
 } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -28,6 +29,7 @@ import {
 import SeatMap from "../components/SeatMap.jsx";
 import TicketQr from "../components/TicketQr.jsx";
 import { warsawToday } from "../lib/warsawTime.js";
+import { formatTravelDate, pluralize } from "../lib/format.js";
 
 function genBookingCode(seed) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -78,7 +80,7 @@ export default function BookingPage() {
 
   const fare = fares.find((f) => f.id === fareId) || fares[0];
   const routePrice = Number(searchParams.get("price")) || fare.price;
-  const arrival = searchParams.get("arrival") || estimateArrival(departure);
+  const arrival = searchParams.get("arrival") || estimateArrival(departure, fare.durationMinutes);
   const platform = searchParams.get("platform") || getPlatform(from, to, departure);
 
   const bookingCode = useMemo(
@@ -234,7 +236,7 @@ export default function BookingPage() {
             {from} <ArrowRight size={14} /> {to}
           </span>
           <span>
-            {departure} → {arrival} · {date}
+            {departure} → {arrival} · {formatTravelDate(date, t.locale)}
           </span>
         </div>
       </div>
@@ -506,7 +508,9 @@ export default function BookingPage() {
             <div className="mobile-ticket">
               <div className="mobile-ticket-top">
                 <img src={logoUrl} alt="Contbus" width={118} height={21} />
-                <span>{displayBookingCode}</span>
+                {/* Nothing is booked yet, so no reference or scannable QR is shown here;
+                    both appear on the confirmation step once the booking exists. */}
+                <span>{t.ticketPreviewLabel}</span>
               </div>
               <div className="mobile-ticket-route">
                 <div>
@@ -520,9 +524,20 @@ export default function BookingPage() {
                 </div>
               </div>
               <div className="qr-ticket">
-                <TicketQr value={ticketPayload} size={72} />
-                <span>
-                  {passengers} {t.passengerUnit} / {routePrice} zł
+                <span className="qr-placeholder" aria-hidden="true">
+                  <QrCode size={28} strokeWidth={1.75} />
+                </span>
+                {/* One fact per line. The amount is the summary's own "Razem" total
+                    (fare x passengers + extras), so the card never shows a per-person
+                    fare beside the head count, and amount and currency never split. */}
+                <span className="qr-ticket-copy">
+                  <span>
+                    {passengers}&nbsp;{pluralize(passengers, t.locale, t.passengerForms)}
+                  </span>
+                  <strong>
+                    {t.total} <span className="nowrap">{total}&nbsp;zł</span>
+                  </strong>
+                  <small>{t.qrAfterPurchase}</small>
                 </span>
               </div>
             </div>
@@ -542,7 +557,7 @@ export default function BookingPage() {
               </div>
               <div>
                 <span>{t.date}</span>
-                <strong>{date}</strong>
+                <strong>{formatTravelDate(date, t.locale, "short")}</strong>
               </div>
               <div>
                 <span>{t.ticketLabel}</span>
@@ -569,7 +584,7 @@ export default function BookingPage() {
             </div>
 
             <div className="booking-passenger-preview">
-              <Phone size={14} />
+              <UserRound size={14} aria-hidden="true" />
               <span>
                 {buyer.firstName
                   ? `${buyer.firstName} ${buyer.lastName}`.trim()

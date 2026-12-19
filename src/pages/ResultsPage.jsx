@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, CalendarDays, Clock, Ma
 import { useApp } from "../context/AppContext.jsx";
 import { fares, findFareForPair } from "../data/content.js";
 import { fetchDepartures } from "../lib/database.js";
+import { formatTravelDate, localizeRouteNote, pluralize } from "../lib/format.js";
 import { warsawToday as getTodayDate, warsawNowMinutes as getNowMinutes } from "../lib/warsawTime.js";
 
 const BOOKING_CUTOFF_MINUTES = 15;
@@ -107,14 +108,10 @@ export default function ResultsPage() {
     navigate(`/results?${params.toString()}`);
   };
 
-  const [dateFormatted] = (() => {
-    try {
-      const d = new Date(date + "T00:00:00");
-      return [d.toLocaleDateString(t.locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" })];
-    } catch {
-      return [date];
-    }
-  })();
+  const dateFormatted = formatTravelDate(date, t.locale);
+  // Route notes are Polish in the shared fare data; translate the standard ones
+  // and leave any custom note exactly as it came.
+  const routeNote = (departure) => localizeRouteNote(departure.note, t.fareNotes);
 
   return (
     <div className="page-wrapper results-page">
@@ -134,7 +131,7 @@ export default function ResultsPage() {
             </span>
             <span>
               <Users size={14} aria-hidden="true" />
-              {passengers} {t.passengerUnit}
+              {passengers} {pluralize(passengers, t.locale, t.passengerForms)}
             </span>
             <span>
               <Clock size={14} aria-hidden="true" />
@@ -232,7 +229,7 @@ export default function ResultsPage() {
 
         {!loading && !errorMessage && showEarlier &&
           pastDepartures.map((departure) => (
-            <article className="result-card result-card-past" key={departure.tripId}>
+            <article className="result-card result-card-past" key={departure.tripId || departure.id}>
               <div className="result-card-times">
                 <div className="result-time">
                   <strong>{departure.departureTime}</strong>
@@ -250,7 +247,7 @@ export default function ResultsPage() {
               </div>
 
               <div className="result-card-meta">
-                <span className="result-note">{departure.note}</span>
+                <span className="result-note">{routeNote(departure)}</span>
               </div>
 
               <div className="result-card-action">
@@ -268,7 +265,7 @@ export default function ResultsPage() {
           const isBoardingSoon = minutesUntilDeparture !== null && minutesUntilDeparture <= BOOKING_CUTOFF_MINUTES;
 
           return (
-            <article className="result-card" key={departure.tripId}>
+            <article className="result-card" key={departure.tripId || departure.id}>
               <div className="result-card-times">
                 <div className="result-time">
                   <strong>{departure.departureTime}</strong>
@@ -287,9 +284,9 @@ export default function ResultsPage() {
 
               <div className="result-card-meta">
                 <span className={seats <= 5 ? "seats-low" : "seats-ok"}>
-                  {seats} {t.seatsUnit}
+                  {seats} {pluralize(seats, t.locale, t.seatsLeftForms)}
                 </span>
-                <span className="result-note">{departure.note}</span>
+                <span className="result-note">{routeNote(departure)}</span>
               </div>
 
               <div className="result-card-action">
