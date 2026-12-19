@@ -8,7 +8,6 @@ export default function ContactPage() {
   return (
     <div className="page-wrapper contact-page">
       <div className="page-heading">
-        <p className="eyebrow">Contbus</p>
         <h1>{t.nav[5]}</h1>
         <p className="page-lead">{t.contactLead}</p>
       </div>
@@ -22,7 +21,7 @@ export default function ContactPage() {
             <div>
               <strong>{t.hotline}</strong>
               <a href="tel:+48607669080" className="contact-big-value">
-                +48 607 66 90 80
+                +48 607 669 080
               </a>
               <div className="contact-row">
                 <Clock3 size={15} />

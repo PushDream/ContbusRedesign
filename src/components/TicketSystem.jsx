@@ -87,7 +87,7 @@ export default function TicketSystem({ activeFare, passengers, setActiveFare, se
   const discount = appliedPromo ? Math.round(subtotal * appliedPromo.rate) : 0;
   const total = subtotal - discount + fee;
   const selectedTime = departureTimes[selectedDeparture];
-  const arrivalHour = estimateArrival(selectedTime);
+  const arrivalHour = estimateArrival(selectedTime, activeFare.durationMinutes);
 
   const ticketPayload = bookingCode;
 

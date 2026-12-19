@@ -88,7 +88,6 @@ export default function MyTicketsPage() {
   return (
     <div className="page-wrapper my-tickets-page">
       <div className="page-heading">
-        <p className="eyebrow">Contbus</p>
         <h1>{t.quickNavMyTickets}</h1>
         <p className="page-lead">{t.manageLead}</p>
       </div>

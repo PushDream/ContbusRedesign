@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowLeftRight, CalendarDays, Navigation, Search } from "lucide-react";
+import { useId, useState } from "react";
+import { ArrowLeftRight, CalendarDays, Minus, Navigation, Plus, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext.jsx";
 import { warsawToday } from "../lib/warsawTime.js";
@@ -34,6 +34,7 @@ function handleDatePickerClick(event) {
 }
 
 export default function BookingSearch({ passengers, setPassengers }) {
+  const passengersLabelId = useId();
   const { t, language } = useApp();
   const navigate = useNavigate();
   const [tripType, setTripType] = useState("oneWay");
@@ -142,26 +143,30 @@ export default function BookingSearch({ passengers, setPassengers }) {
         )}
       </div>
 
-      <label className="passengers-row">
-        <span>{t.passengers}</span>
+      {/* A group, not a <label>: a label wrapping two buttons forwards a click
+          on its caption to the first button and silently removed a passenger. */}
+      <div className="passengers-row" role="group" aria-labelledby={passengersLabelId}>
+        <span id={passengersLabelId}>{t.passengers}</span>
         <div className="stepper compact">
           <button
-            aria-label="Decrease passengers"
+            aria-label={t.decreasePassengers}
+            disabled={passengers <= 1}
             type="button"
             onClick={() => setPassengers((v) => Math.max(1, v - 1))}
           >
-            -
+            <Minus size={16} strokeWidth={2.5} aria-hidden="true" />
           </button>
-          <strong>{passengers}</strong>
+          <strong aria-live="polite">{passengers}</strong>
           <button
-            aria-label="Increase passengers"
+            aria-label={t.increasePassengers}
+            disabled={passengers >= 8}
             type="button"
             onClick={() => setPassengers((v) => Math.min(8, v + 1))}
           >
-            +
+            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
           </button>
         </div>
-      </label>
+      </div>
 
       <button className="primary-button full" type="submit">
         <Search size={18} />

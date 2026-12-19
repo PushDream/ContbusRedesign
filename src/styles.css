@@ -4,7 +4,9 @@
   --bg-translucent: rgba(255, 255, 255, 0.92);
   --text: #172033;
   --text-strong: #101827;
-  --text-muted: #64748b;
+  /* Muted text sits on --bg as well as on cards, so it is tuned to clear
+     4.5:1 on the page background (#64748b reached only 4.4:1). */
+  --text-muted: #5e6b80;
   --text-soft: #475569;
   --border: #dce5dc;
   --border-soft: rgba(23, 32, 51, 0.1);
@@ -16,7 +18,8 @@
   --shadow: rgba(15, 23, 42, 0.1);
   --shadow-strong: rgba(15, 23, 42, 0.14);
   --shadow-brand: rgba(0, 90, 46, 0.16);
-  --danger: #d71920;
+  /* #d71920 reached only 4.4:1 on its own soft tint (error boxes). */
+  --danger: #c0141b;
   --danger-soft-bg: rgba(215, 25, 32, 0.1);
   --danger-border: rgba(215, 25, 32, 0.24);
   --warning: #8a5600;
@@ -30,7 +33,13 @@
      darker brand so white text clears WCAG AA (4.47:1 on --brand fails);
      dark mode keeps the bright brand and flips the text to near-black. */
   --brand-fill: #006b31;
+  --brand-fill-hover: #005a29;
   --on-brand: #ffffff;
+  /* Brand-coloured text: --brand itself reaches only 4.1-4.47:1 on the page
+     and card backgrounds, so text uses this slightly deeper green. Fills,
+     borders and icons-on-tint keep the exact brand colour. */
+  --brand-text: #007a36;
+  --focus-ring: rgba(0, 138, 61, 0.32);
   /* The admin hero and auth card sit on a dark photo scrim in both themes, so
      their surfaces are pinned rather than themed. */
   --on-scrim: rgba(255, 255, 255, 0.86);
@@ -101,7 +110,10 @@
   --info-soft-bg: rgba(143, 182, 221, 0.15);
   --accent-cool: #40b9d4;
   --brand-fill: #22c479;
+  --brand-fill-hover: #3fd391;
   --on-brand: #08131f;
+  --brand-text: #22c479;
+  --focus-ring: rgba(34, 196, 121, 0.4);
   --on-scrim: rgba(255, 255, 255, 0.86);
   --on-scrim-bg: rgba(255, 255, 255, 0.13);
   --on-scrim-border: rgba(255, 255, 255, 0.2);
@@ -127,8 +139,8 @@
   left: 12px;
   z-index: 100;
   padding: 12px 18px;
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
   border-radius: 8px;
   font-weight: 900;
   transition: top 0.15s ease;
@@ -145,6 +157,49 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Browser-drawn surfaces carry the palette too. */
+html {
+  caret-color: var(--brand);
+  accent-color: var(--brand-fill);
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent;
+}
+
+::selection {
+  color: var(--text-strong);
+  background: color-mix(in srgb, var(--brand) 24%, transparent);
+}
+
+/* Placeholders are examples, not values: regular weight and a colour that
+   clears 4.5:1, instead of the browser grey at the field's heavy weight. */
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+  font-weight: 500;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Keep the footer at the bottom of short pages (tickets, contact, account). */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#root > main {
+  flex: 1 0 auto;
 }
 
 html {
@@ -236,6 +291,14 @@ main {
   object-fit: contain;
 }
 
+/* The logo file has a white background, so dark mode presents it on an
+   intentional rounded plate rather than a bare white rectangle. */
+:root[data-theme="dark"] .brand img {
+  padding: 4px 8px;
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+}
+
 .icon-button {
   display: grid;
   place-items: center;
@@ -274,7 +337,7 @@ main {
 }
 
 .nav a:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .nav a:hover::after {
@@ -393,7 +456,7 @@ main {
 
 .eyebrow {
   margin: 0 0 12px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -419,7 +482,7 @@ h3 {
 
 h1 {
   margin-bottom: 20px;
-  font-size: clamp(3.6rem, 8vw, 6.8rem);
+  font-size: clamp(3.4rem, 8vw, 6rem);
   line-height: 0.96;
   letter-spacing: -0.01em;
   font-weight: 800;
@@ -468,13 +531,13 @@ h3 {
 }
 
 .primary-button {
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
   box-shadow: 0 10px 24px var(--shadow-brand);
 }
 
 .primary-button:hover:not(:disabled) {
-  background: var(--brand-dark);
+  background: var(--brand-fill-hover);
   box-shadow: 0 14px 30px var(--shadow-brand);
 }
 
@@ -538,7 +601,7 @@ h3 {
 }
 
 .search-card-header svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .search-card-header h2 {
@@ -546,7 +609,8 @@ h3 {
   font-size: 1.55rem;
 }
 
-.search-card label {
+.search-card label,
+.search-card .passengers-row {
   display: grid;
   gap: 8px;
   color: var(--text-muted);
@@ -573,8 +637,10 @@ h3 {
 }
 
 .search-card select:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .input-shell {
@@ -582,12 +648,17 @@ h3 {
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  color: var(--brand);
+  color: var(--brand-text);
+}
+
+.input-shell:has(:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .input-shell:focus-within {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .input-shell input {
@@ -655,6 +726,8 @@ h3 {
 }
 
 .stepper button {
+  display: grid;
+  place-items: center;
   color: var(--text);
   background: var(--surface-muted);
   border: 0;
@@ -662,13 +735,24 @@ h3 {
   font-weight: 900;
 }
 
+.stepper button:hover:not(:disabled) {
+  background: var(--border);
+}
+
+.stepper button:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+
 .stepper strong {
   display: grid;
   place-items: center;
   color: var(--text-strong);
 }
 
-.search-card label.passengers-row {
+.search-card .passengers-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -717,9 +801,6 @@ h3 {
   transition: background 0.15s ease;
 }
 
-.quick-facts article:hover {
-  background: var(--brand-soft-bg);
-}
 
 .quick-facts svg {
   display: grid;
@@ -727,7 +808,7 @@ h3 {
   width: 34px;
   height: 34px;
   margin-bottom: 6px;
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--brand-soft-bg);
   border-radius: var(--radius-md);
   flex: 0 0 auto;
@@ -811,7 +892,7 @@ h3 {
 
 .fare-card div svg {
   flex: 0 0 auto;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .fare-card p {
@@ -830,7 +911,7 @@ h3 {
 }
 
 .fare-card footer strong {
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 1.5rem;
 }
 
@@ -882,7 +963,6 @@ h3 {
   background:
     linear-gradient(135deg, rgba(0, 138, 61, 0.96), rgba(23, 32, 51, 0.94)),
     #143e2a;
-  border-left: 6px solid #7bbf2a;
   border-radius: 8px;
 }
 
@@ -927,7 +1007,7 @@ h3 {
 }
 
 .fare-box .total strong {
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 1.45rem;
 }
 
@@ -983,7 +1063,7 @@ h3 {
   place-items: center;
   width: 28px;
   height: 28px;
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--brand-soft-bg);
   border-radius: 8px;
   font-size: 0.8rem;
@@ -997,8 +1077,8 @@ h3 {
 }
 
 .step-tab.active span {
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
 }
 
 .portal-note {
@@ -1070,7 +1150,7 @@ h3 {
 .form-grid select:focus-visible,
 .download-panel input:focus-visible {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .departure-grid,
@@ -1101,7 +1181,7 @@ h3 {
 }
 
 .departure-card span {
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 1.45rem;
   font-weight: 950;
 }
@@ -1118,7 +1198,7 @@ h3 {
 }
 
 .payment-card svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .secure-box,
@@ -1146,7 +1226,7 @@ h3 {
 
 .secure-box svg {
   flex: 0 0 auto;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .results-loading {
@@ -1190,8 +1270,8 @@ h3 {
   place-items: center;
   width: 60px;
   height: 60px;
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
   border-radius: 8px;
 }
 
@@ -1248,7 +1328,6 @@ h3 {
     linear-gradient(135deg, rgba(0, 138, 61, 0.95), rgba(18, 55, 39, 0.98)),
     #123727;
   border-radius: 8px;
-  border-left: 6px solid #7bbf2a;
 }
 
 .mobile-ticket-top,
@@ -1287,7 +1366,7 @@ h3 {
 
 .mobile-ticket-route small,
 .qr-ticket span {
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .mobile-ticket-route strong {
@@ -1304,6 +1383,45 @@ h3 {
   flex: 0 0 auto;
   background: #ffffff;
   border-radius: 6px;
+}
+
+/* Before purchase the preview shows where the QR will be, not a code. */
+.qr-ticket .qr-placeholder {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  color: rgba(255, 255, 255, 0.9);
+  border: 1.5px dashed rgba(255, 255, 255, 0.55);
+  border-radius: 6px;
+}
+
+.qr-ticket .qr-placeholder svg {
+  background: none;
+  border-radius: 0;
+}
+
+.qr-ticket-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.qr-ticket-copy strong {
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+/* Keeps an amount and its currency on one line ("100 zł"). */
+.nowrap {
+  white-space: nowrap;
+}
+
+.qr-ticket small {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 
 .stops-layout {
@@ -1383,7 +1501,7 @@ h3 {
 }
 
 .stop-card svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .stop-card span {
@@ -1403,7 +1521,7 @@ h3 {
 .stop-detail strong {
   display: block;
   margin-bottom: 12px;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .stop-detail p {
@@ -1415,7 +1533,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 900;
 }
 
@@ -1495,10 +1613,6 @@ h3 {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.review-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 22px 50px var(--shadow-brand);
-}
 
 .stars {
   margin-bottom: 14px;
@@ -1520,7 +1634,7 @@ h3 {
 }
 
 .contact-card h2 {
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: clamp(2rem, 4vw, 3rem);
 }
 
@@ -1531,7 +1645,7 @@ h3 {
 }
 
 .contact-row svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .contact-actions {
@@ -1605,7 +1719,7 @@ h3 {
 }
 
 .admin-auth-card > svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .admin-auth-card h1 {
@@ -1641,7 +1755,7 @@ h3 {
 
 .admin-auth-card input:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .admin-auth-error {
@@ -1815,7 +1929,7 @@ h3 {
   width: 30px;
   height: 30px;
   margin-bottom: 10px;
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--brand-soft-bg);
   border-radius: 7px;
 }
@@ -2093,7 +2207,7 @@ h3 {
 }
 
 .admin-driver-call:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .admin-bulk-bar {
@@ -2971,7 +3085,7 @@ h3 {
 }
 
 .account-auth-card > svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .account-auth-card h1,
@@ -3020,8 +3134,8 @@ h3 {
 }
 
 .account-tabs button.active {
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
 }
 
 .account-google-button {
@@ -3095,7 +3209,7 @@ h3 {
 
 .account-form input:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .account-error,
@@ -3191,7 +3305,7 @@ h3 {
 
 .account-profile-grid svg {
   grid-row: span 2;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .account-profile-grid strong {
@@ -3584,7 +3698,6 @@ h3 {
     font-size: 2.1rem;
   }
 
-  .quick-facts,
   .service-inner,
   .departure-grid,
   .payment-methods,
@@ -3669,8 +3782,8 @@ h3 {
 }
 
 .trip-type button.active {
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
 }
 
 .from-to-grid {
@@ -3690,7 +3803,7 @@ h3 {
   place-items: center;
   width: 40px;
   height: 52px;
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -3790,8 +3903,8 @@ h3 {
 }
 
 .sort-group button.active {
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
 }
 
 /* ---------- Seat map ---------- */
@@ -3855,8 +3968,8 @@ h3 {
 }
 
 .seat.selected {
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
   border-color: var(--brand);
 }
 
@@ -3938,7 +4051,7 @@ h3 {
 
 .accordion-toggle svg {
   flex: 0 0 auto;
-  color: var(--brand);
+  color: var(--brand-text);
   transition: transform 0.2s ease;
 }
 
@@ -3983,11 +4096,11 @@ h3 {
 }
 
 .extra-card svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .extra-card strong {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .extra-card.active {
@@ -4026,7 +4139,7 @@ h3 {
 
 .promo-row input:focus-visible {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .promo-active {
@@ -4260,7 +4373,7 @@ h3 {
 
 .manage-form input:focus-visible {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .manage-empty {
@@ -4305,6 +4418,31 @@ h3 {
   max-width: 820px;
 }
 
+/* Two stacked .section paddings left ~175px between reviews and FAQ, almost
+   double the rhythm above; keep the gap in step with the rest of the page. */
+.reviews-home + .faq-section {
+  padding-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .faq-section {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 64px;
+    align-items: start;
+  }
+
+  .faq-section .section-heading {
+    position: sticky;
+    top: 110px;
+    margin-bottom: 0;
+  }
+
+  .faq-list {
+    max-width: none;
+  }
+}
+
 .faq-item {
   padding: 6px 22px;
   background: var(--bg-elevated);
@@ -4336,7 +4474,7 @@ h3 {
 
 .faq-question svg {
   flex: 0 0 auto;
-  color: var(--brand);
+  color: var(--brand-text);
   transition: transform 0.2s ease;
 }
 
@@ -4389,7 +4527,7 @@ h3 {
 
 .trust-band svg {
   flex: 0 0 auto;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .trust-band strong {
@@ -4443,7 +4581,7 @@ h3 {
 
 .mobile-tab-bar a:active,
 .mobile-tab-bar a:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .mobile-tab-bar a.active {
@@ -4496,7 +4634,7 @@ h3 {
 }
 
 .toast-success svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .toast-error svg {
@@ -4679,8 +4817,8 @@ h3 {
     align-items: center;
     gap: 4px;
     padding: 6px 10px;
-    color: #ffffff;
-    background: var(--brand);
+    color: var(--on-brand);
+    background: var(--brand-fill);
     border-radius: 999px;
   }
 
@@ -4758,13 +4896,13 @@ h3 {
 }
 
 .back-link:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 /* Nav active state */
 .nav a.active,
 .nav a[aria-current="page"] {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .nav a.active::after,
@@ -4928,7 +5066,9 @@ h3 {
 
 .result-card {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  /* A fixed seats column keeps arrival times in one vertical line across
+     rows ("3 wolne miejsca" and "18 wolnych miejsc" differ in width). */
+  grid-template-columns: 1fr 9.5rem auto;
   align-items: center;
   gap: 24px;
   padding: 20px 24px;
@@ -4960,7 +5100,7 @@ h3 {
 }
 
 .results-earlier-toggle:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .results-earlier-toggle svg {
@@ -4987,9 +5127,11 @@ h3 {
   font-style: italic;
 }
 
+/* Top-aligned so departure and arrival times share a line even when the
+   departure carries an extra platform row. */
 .result-card-times {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
 }
 
@@ -5002,6 +5144,7 @@ h3 {
   font-size: 1.4rem;
   font-weight: 900;
   color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
 }
 
 .result-time span {
@@ -5016,7 +5159,6 @@ h3 {
 .result-platform {
   font-size: 0.72rem;
   color: var(--text-muted);
-  opacity: 0.8;
 }
 
 .result-duration {
@@ -5024,6 +5166,8 @@ h3 {
   display: grid;
   place-items: center;
   gap: 4px;
+  /* Puts the route line level with the middle of the time figures. */
+  padding-top: 0.85rem;
   color: var(--text-muted);
   font-size: 0.78rem;
 }
@@ -5042,7 +5186,7 @@ h3 {
 }
 
 .seats-ok {
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -5131,8 +5275,8 @@ h3 {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #e5e7eb;
-  color: #9ca3af;
+  background: var(--surface-muted);
+  color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 800;
   transition:
@@ -5142,7 +5286,7 @@ h3 {
 
 .progress-stepper-label {
   max-width: 96px;
-  color: #9ca3af;
+  color: var(--text-muted);
   font-size: 0.76rem;
   font-weight: 700;
   line-height: 1.25;
@@ -5150,18 +5294,18 @@ h3 {
 }
 
 .progress-stepper-step.is-active .progress-stepper-circle {
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fill);
+  color: var(--on-brand);
 }
 
 .progress-stepper-step.is-active .progress-stepper-label {
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 900;
 }
 
 .progress-stepper-step.is-done .progress-stepper-circle {
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fill);
+  color: var(--on-brand);
 }
 
 .progress-stepper-step.is-done .progress-stepper-label {
@@ -5172,7 +5316,7 @@ h3 {
   flex: 1 1 auto;
   height: 2px;
   margin-top: 15px;
-  background: #e5e7eb;
+  background: var(--border);
 }
 
 .progress-stepper-line.is-done {
@@ -5229,7 +5373,7 @@ h3 {
 
 .booking-form-grid input:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft-bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .booking-form-grid label.has-error input {
@@ -5404,7 +5548,7 @@ h3 {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.72rem;
   color: var(--text-muted);
 }
@@ -5482,7 +5626,7 @@ h3 {
   height: 44px;
   border-radius: var(--radius-md);
   background: var(--brand-soft-bg);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .contact-info-card strong {
@@ -5504,7 +5648,7 @@ h3 {
 }
 
 a.contact-big-value:hover {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .contact-info-card span {
@@ -5545,7 +5689,6 @@ a.contact-big-value:hover {
 
   .booking-sidebar {
     position: static;
-    order: -1;
   }
 
   .booking-form-grid {
@@ -5676,7 +5819,7 @@ a.contact-big-value:hover {
 }
 
 .driver-panel-heading svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .driver-panel-heading h2 {
@@ -5795,7 +5938,7 @@ a.contact-big-value:hover {
 }
 
 .driver-metrics svg {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .driver-metrics strong {
@@ -5904,7 +6047,7 @@ a.contact-big-value:hover {
 }
 
 .manifest-row.checked .manifest-check {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .manifest-row div {
@@ -5933,8 +6076,8 @@ a.contact-big-value:hover {
 }
 
 .driver-control-buttons .secondary-button.active {
-  color: #ffffff;
-  background: var(--brand);
+  color: var(--on-brand);
+  background: var(--brand-fill);
 }
 
 .driver-stop-list {
@@ -6220,7 +6363,7 @@ a.contact-big-value:hover {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .admin-generate-header h3 {
@@ -7075,7 +7218,7 @@ a.contact-big-value:hover {
 
 .admin-auto-generation svg {
   flex: none;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .admin-auto-generation strong {

@@ -7,7 +7,6 @@ const MIN_PASSWORD_LENGTH = 8;
 
 const copy = {
   pl: {
-    eyebrow: "Twoje konto",
     title: "Ustaw nowe hasło",
     intro: "Działa w aplikacji Contbus, aplikacji kierowcy i na stronie.",
     password: "Nowe hasło",
@@ -24,7 +23,6 @@ const copy = {
     doneBody: "Możesz wrócić do aplikacji i zalogować się nowym hasłem.",
   },
   en: {
-    eyebrow: "Your account",
     title: "Set a new password",
     intro: "It works in the Contbus app, the driver app and on the website.",
     password: "New password",
@@ -41,7 +39,6 @@ const copy = {
     doneBody: "You can go back to the app and sign in with your new password.",
   },
   uk: {
-    eyebrow: "Ваш акаунт",
     title: "Створіть новий пароль",
     intro: "Він діє в застосунку Contbus, застосунку водія та на сайті.",
     password: "Новий пароль",
@@ -141,7 +138,6 @@ export default function ResetPasswordPage() {
     <div className="admin-auth-page">
       <form className="admin-auth-card" onSubmit={handleSubmit}>
         <KeyRound size={24} />
-        <p className="eyebrow">{text.eyebrow}</p>
         <h1>{text.title}</h1>
         <p>{text.intro}</p>
         <label>
